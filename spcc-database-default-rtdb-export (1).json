@@ -1,0 +1,355 @@
+{
+  "professors": {
+    "32": {
+      "auth_email": "john.doe@gmail.com",
+      "auth_uid": "prof_32",
+      "email": "john.doe@gmail.com",
+      "id": 32,
+      "last_auth_sync": "2025-09-02T08:41:47+02:00",
+      "name": "John Doe",
+      "password": "admin_john",
+      "phone": "+639123413314",
+      "qualifications": [
+        "Javascript Major"
+      ],
+      "subject_count": 8,
+      "username": "johnd477"
+    },
+    "33": {
+      "auth_email": "rnjr2803@gmail.com",
+      "auth_uid": "txP8qomNFHhrH3oJs4BMX1BFLR23",
+      "email": "rnjr2803@gmail.com",
+      "id": 33,
+      "last_auth_sync": "2025-09-02T08:41:48+02:00",
+      "name": "Nichos Ragasa",
+      "password": "nchsrgs",
+      "phone": "+639694835497",
+      "qualifications": [
+        "IT Graduate"
+      ],
+      "subject_count": 7,
+      "username": "prof_nichos"
+    },
+    "34": {
+      "auth_email": "daisy@gmail.com",
+      "auth_uid": "prof_34",
+      "email": "daisy@gmail.com",
+      "id": 34,
+      "last_auth_sync": "2025-09-02T08:41:50+02:00",
+      "name": "Daisy Buenaventura",
+      "password": "dasi123",
+      "phone": "+6399483442",
+      "qualifications": [
+        "Math Specialist"
+      ],
+      "subject_count": 6,
+      "username": "prof_Dasi"
+    },
+    "35": {
+      "auth_email": "theo_gallego@gmail.com",
+      "auth_uid": "prof_35",
+      "email": "theo_gallego@gmail.com",
+      "id": 35,
+      "last_auth_sync": "2025-09-02T08:41:51+02:00",
+      "name": "Theodore Gallego",
+      "password": "the123",
+      "phone": "+639694835124",
+      "qualifications": [
+        "IT Graduate"
+      ],
+      "subject_count": 0,
+      "username": "prof_theo"
+    },
+    "36": {
+      "auth_email": "aernest@gmail.com",
+      "auth_uid": "prof_36",
+      "email": "aernest@gmail.com",
+      "id": 36,
+      "last_auth_sync": "2025-09-02T08:41:52+02:00",
+      "name": "Aernest Manuel",
+      "password": "prof123",
+      "phone": "+639632313214",
+      "qualifications": [
+        "English Major"
+      ],
+      "subject_count": 2,
+      "username": "prof_aernest"
+    },
+    "37": {
+      "auth_email": "jayjay@gmail.com",
+      "auth_uid": "prof_37",
+      "email": "jayjay@gmail.com",
+      "id": 37,
+      "last_auth_sync": "2025-09-02T08:41:53+02:00",
+      "name": "Jasper Jean Mariano",
+      "password": "admin123",
+      "phone": "+639632313214",
+      "qualifications": [
+        "IT Graduate"
+      ],
+      "subject_count": 1,
+      "username": "admin_jayjay"
+    },
+    "38": {
+      "auth_email": "paul_lee@gmail.com",
+      "auth_uid": "prof_38",
+      "email": "paul_lee@gmail.com",
+      "id": 38,
+      "last_auth_sync": "2025-09-02T08:41:54+02:00",
+      "name": "Paul Lee",
+      "password": "admin123",
+      "phone": "09694831797",
+      "qualifications": [
+        "IT Graduate"
+      ],
+      "subject_count": 0,
+      "username": "paul_lee"
+    }
+  },
+  "rooms": {
+    "27": {
+      "capacity": 50,
+      "id": 27,
+      "number": 101,
+      "type": "Lecture"
+    },
+    "42": {
+      "capacity": 50,
+      "id": 42,
+      "number": 103,
+      "type": "Lecture"
+    },
+    "44": {
+      "capacity": 50,
+      "id": 44,
+      "number": 809,
+      "type": "Lecture"
+    }
+  },
+  "schedules": {
+    "30": {
+      "days": [
+        "Monday"
+      ],
+      "end_time": "09:00:00",
+      "id": 30,
+      "professor": {
+        "id": 36,
+        "name": "Aernest Manuel"
+      },
+      "room": {
+        "capacity": 50,
+        "id": 42,
+        "number": 103,
+        "type": "Lecture"
+      },
+      "schedule_type": "Onsite",
+      "school_year": "2024-2025",
+      "section": {
+        "grade_level": "11",
+        "id": 95,
+        "name": "BT101",
+        "strand": "HUMSS"
+      },
+      "semester": "First Semester",
+      "start_time": "07:00:00",
+      "subject": {
+        "code": "CALC1",
+        "id": 5,
+        "name": "Basic Calculus"
+      }
+    },
+    "32": {
+      "days": [
+        "Monday"
+      ],
+      "end_time": "16:15:00",
+      "id": 32,
+      "professor": {
+        "id": 37,
+        "name": "Jasper Jean Mariano"
+      },
+      "room": {
+        "capacity": 50,
+        "id": 42,
+        "number": 103,
+        "type": "Lecture"
+      },
+      "schedule_type": "Onsite",
+      "school_year": "2024-2025",
+      "section": {
+        "grade_level": "11",
+        "id": 95,
+        "name": "BT101",
+        "strand": "HUMSS"
+      },
+      "semester": "First Semester",
+      "start_time": "14:45:00",
+      "subject": {
+        "code": "AP101",
+        "id": 3,
+        "name": "Araling Panlipunan"
+      }
+    },
+    "33": {
+      "days": [
+        "Monday",
+        "Tuesday"
+      ],
+      "end_time": "12:30:00",
+      "id": 33,
+      "professor": {
+        "id": 36,
+        "name": "Aernest Manuel"
+      },
+      "room": {
+        "capacity": 50,
+        "id": 42,
+        "number": 103,
+        "type": "Lecture"
+      },
+      "schedule_type": "Onsite",
+      "school_year": "2024-2025",
+      "section": {
+        "grade_level": "11",
+        "id": 95,
+        "name": "BT101",
+        "strand": "HUMSS"
+      },
+      "semester": "Second Semester",
+      "start_time": "11:00:00",
+      "subject": {
+        "code": "COPRO1",
+        "id": 4,
+        "name": "Computer Programming"
+      }
+    }
+  },
+  "sections": {
+    "81": {
+      "grade_level": "11",
+      "id": 81,
+      "max_students": 44,
+      "name": "BT106",
+      "rooms": [
+        {
+          "capacity": 50,
+          "id": 27,
+          "number": 101,
+          "type": "Lecture"
+        }
+      ],
+      "schedule_count": 0,
+      "strand": "STEM"
+    },
+    "95": {
+      "grade_level": "11",
+      "id": 95,
+      "max_students": 45,
+      "name": "BT101",
+      "rooms": [
+        {
+          "capacity": 50,
+          "id": 42,
+          "number": 103,
+          "type": "Lecture"
+        }
+      ],
+      "schedule_count": 3,
+      "strand": "HUMSS"
+    },
+    "96": {
+      "grade_level": "11",
+      "id": 96,
+      "max_students": 40,
+      "name": "CVCV",
+      "schedule_count": 0,
+      "strand": "HUMSS"
+    },
+    "97": {
+      "grade_level": "11",
+      "id": 97,
+      "max_students": 60,
+      "name": "BT301",
+      "schedule_count": 0,
+      "strand": "HUMSS"
+    },
+    "98": {
+      "grade_level": "12",
+      "id": 98,
+      "max_students": 33,
+      "name": "BT501",
+      "schedule_count": 0,
+      "strand": ""
+    },
+    "99": {
+      "grade_level": "12",
+      "id": 99,
+      "max_students": 50,
+      "name": "BT4103",
+      "schedule_count": 0,
+      "strand": "GAS"
+    },
+    "100": {
+      "grade_level": "12",
+      "id": 100,
+      "max_students": 50,
+      "name": "BT4104",
+      "schedule_count": 0,
+      "strand": "STEM"
+    },
+    "101": {
+      "grade_level": "12",
+      "id": 101,
+      "max_students": 50,
+      "name": "BT4107",
+      "schedule_count": 0,
+      "strand": "STEM"
+    },
+    "102": {
+      "grade_level": "11",
+      "id": 102,
+      "max_students": 45,
+      "name": "BT5101",
+      "schedule_count": 0,
+      "strand": "GAS"
+    }
+  },
+  "subjects": [
+    null,
+    {
+      "code": "CS101",
+      "description": "computer science",
+      "id": 1,
+      "name": "Introduction to Computer Science"
+    },
+    null,
+    {
+      "code": "AP101",
+      "description": "history ng pilipinas",
+      "id": 3,
+      "name": "Araling Panlipunan"
+    },
+    {
+      "code": "COPRO1",
+      "description": "Introduction to computer Programming",
+      "id": 4,
+      "name": "Computer Programming"
+    },
+    {
+      "code": "CALC1",
+      "description": "Introduction to Calculus",
+      "id": 5,
+      "name": "Basic Calculus"
+    },
+    null,
+    null,
+    null,
+    {
+      "code": "HM104",
+      "description": "cooking detailed approaches",
+      "id": 9,
+      "name": "Culinary Arts"
+    }
+  ]
+}
