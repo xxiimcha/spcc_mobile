@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../contexts/AuthContext";
 import WeeklyScheduleView from "../components/WeeklyScheduleView";
+import MonthlyScheduleView from "../components/MonthlyScheduleView";
 
 const ScheduleScreen = () => {
   const { user, signOut } = useAuth();
@@ -109,15 +110,13 @@ const ScheduleScreen = () => {
           onWeekChange={handleWeekChange}
         />
       ) : (
-        <View style={styles.comingSoonContainer}>
-          <Ionicons name="calendar-outline" size={80} color="#ccc" />
-          <Text style={styles.comingSoonTitle}>Month View</Text>
-          <Text style={styles.comingSoonText}>
-            Month view is coming soon! For now, use the week view to navigate
-            through your schedule.
-          </Text>
-        </View>
+        <MonthlyScheduleView
+          professorId={user.id}
+          currentMonth={currentWeek}              // pass any date in the month
+          onMonthChange={(d) => setCurrentWeek(d)} // keep one source of truth
+        />
       )}
+
     </View>
   );
 };
