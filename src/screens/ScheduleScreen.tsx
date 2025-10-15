@@ -107,13 +107,13 @@ const ScheduleScreen = () => {
         <WeeklyScheduleView
           professorId={user.id}
           currentWeek={currentWeek}
-          onWeekChange={handleWeekChange}
+          onWeekChange={setCurrentWeek}
         />
       ) : (
         <MonthlyScheduleView
           professorId={user.id}
-          currentMonth={currentWeek}              // pass any date in the month
-          onMonthChange={(d) => setCurrentWeek(d)} // keep one source of truth
+          currentMonth={currentWeek}
+          onMonthChange={setCurrentWeek}
         />
       )}
 

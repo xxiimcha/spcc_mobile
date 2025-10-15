@@ -40,9 +40,7 @@ const monthLabel = (d: Date) =>
 function buildGrid(monthDate: Date) {
   const s = startOfMonth(monthDate);
   const e = endOfMonth(monthDate);
-
-  // Sunday=0..Saturday=6
-  const startWeekday = s.getDay();
+  const startWeekday = s.getDay(); // Sunday=0..Saturday=6
   const gridStart = addDays(s, -startWeekday);
 
   const cells: { date: Date; inMonth: boolean; key: string }[] = [];
@@ -67,10 +65,11 @@ const MonthlyScheduleView: React.FC<MonthlyScheduleViewProps> = ({
     {}
   );
 
-  // modal state (reuse your existing modal)
+  // modal state
   const [detailOpen, setDetailOpen] = useState(false);
-  const [selected, setSelected] = useState<Schedule | undefined>();
+  const [selectedSchedule, setSelectedSchedule] = useState<Schedule | undefined>();
 
+  // selected day (for daily panel)
   const { cells, start, end } = useMemo(
     () => buildGrid(currentMonth),
     [currentMonth]
@@ -78,9 +77,23 @@ const MonthlyScheduleView: React.FC<MonthlyScheduleViewProps> = ({
   const startISO = useMemo(() => toISO(start), [start]);
   const endISO = useMemo(() => toISO(end), [end]);
 
-  const isToday = (iso: string) => iso === toISO(new Date());
+  const todayISO = toISO(new Date());
+  const defaultSelectedISO = useMemo(() => {
+    // default to today if it’s in this grid, else 1st of the month
+    const inGrid = cells.find((c) => c.key === todayISO);
+    return inGrid ? todayISO : toISO(start);
+  }, [cells, start, todayISO]);
+
+  const [selectedISO, setSelectedISO] = useState<string>(defaultSelectedISO);
+
+  useEffect(() => {
+    setSelectedISO(defaultSelectedISO);
+  }, [defaultSelectedISO]);
+
+  const isToday = (iso: string) => iso === todayISO;
+
   const openDetail = (s: Schedule) => {
-    setSelected(s);
+    setSelectedSchedule(s);
     setDetailOpen(true);
   };
   const closeDetail = () => setDetailOpen(false);
@@ -91,7 +104,7 @@ const MonthlyScheduleView: React.FC<MonthlyScheduleViewProps> = ({
       if (!professorId) return;
       setLoading(true);
       try {
-        // Expected to return DaySchedule[] = [{ date: 'YYYY-MM-DD', schedules: Schedule[] }, ...]
+        // Expected: DaySchedule[] = [{ date: 'YYYY-MM-DD', schedules: Schedule[] }, ...]
         const days: DaySchedule[] = await getProfessorSchedulesForMonth(
           String(professorId),
           startISO,
@@ -99,24 +112,17 @@ const MonthlyScheduleView: React.FC<MonthlyScheduleViewProps> = ({
         );
         if (!alive) return;
 
-        // Normalize/map for O(1) access by date
         const map: Record<string, Schedule[]> = {};
         // ensure all month days exist
-        for (
-          let d = new Date(start);
-          d <= end;
-          d = addDays(d, 1)
-        ) {
+        for (let d = new Date(start); d <= end; d = addDays(d, 1)) {
           map[toISO(d)] = [];
         }
-
         days.forEach((ds) => {
           const sorted = (ds.schedules || [])
             .slice()
             .sort((a, b) => a.startTime.localeCompare(b.startTime));
           map[ds.date] = sorted;
         });
-
         setEventsByDate(map);
       } finally {
         if (alive) setLoading(false);
@@ -126,7 +132,7 @@ const MonthlyScheduleView: React.FC<MonthlyScheduleViewProps> = ({
     return () => {
       alive = false;
     };
-  }, [professorId, startISO, endISO]);
+  }, [professorId, startISO, endISO, start, end]);
 
   const prevMonth = () =>
     onMonthChange(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
@@ -134,6 +140,21 @@ const MonthlyScheduleView: React.FC<MonthlyScheduleViewProps> = ({
     onMonthChange(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
 
   const weekDayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  const dayHeaderLabel = (iso: string) => {
+    const d = new Date(iso + "T00:00:00Z");
+    const name = d.toLocaleDateString("en-US", { weekday: "long" });
+    const dateStr = d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    return `${name} • ${dateStr}`;
+  };
+
+  const formatTime = (t: string) => (t?.length >= 5 ? t.slice(0, 5) : t);
+
+  const dailySchedules = eventsByDate[selectedISO] || [];
 
   return (
     <View style={styles.container}>
@@ -164,68 +185,120 @@ const MonthlyScheduleView: React.FC<MonthlyScheduleViewProps> = ({
           <ActivityIndicator />
         </View>
       ) : (
-        <FlatList
-          data={cells}
-          keyExtractor={(item) => item.key}
-          numColumns={7}
-          scrollEnabled={false}
-          columnWrapperStyle={styles.row}
-          renderItem={({ item }) => {
-            const dayKey = item.key; // YYYY-MM-DD
-            const dayEvents = eventsByDate[dayKey] || [];
-            const d = item.date.getDate();
-            const today = isToday(dayKey);
+        <>
+          {/* Calendar grid */}
+          <FlatList
+            data={cells}
+            keyExtractor={(item) => item.key}
+            numColumns={7}
+            scrollEnabled={false}
+            columnWrapperStyle={styles.row}
+            renderItem={({ item }) => {
+              const dayKey = item.key; // YYYY-MM-DD
+              const dayEvents = eventsByDate[dayKey] || [];
+              const d = item.date.getDate();
+              const today = isToday(dayKey);
+              const selected = dayKey === selectedISO;
 
-            return (
-              <View
-                style={[
-                  styles.cell,
-                  !item.inMonth && styles.cellDim,
-                  today && styles.cellToday,
-                ]}
-              >
-                <Text style={[styles.dateNum, !item.inMonth && styles.dateNumDim]}>
-                  {d}
-                </Text>
+              return (
+                <TouchableOpacity
+                  activeOpacity={0.9}
+                  onPress={() => setSelectedISO(dayKey)}
+                  style={[
+                    styles.cell,
+                    !item.inMonth && styles.cellDim,
+                    today && styles.cellToday,
+                    selected && styles.cellSelected,
+                  ]}
+                >
+                  <View style={styles.cellHeader}>
+                    <Text
+                      style={[
+                        styles.dateNum,
+                        !item.inMonth && styles.dateNumDim,
+                        selected && styles.dateNumSelected,
+                      ]}
+                    >
+                      {d}
+                    </Text>
+                    {today && <View style={styles.todayDot} />}
+                  </View>
 
-                {/* show up to 2 events */}
-                {dayEvents.slice(0, 2).map((ev) => (
-                  <TouchableOpacity
-                    key={ev.id ?? `${dayKey}-${ev.startTime}-${ev.subject}`}
-                    activeOpacity={0.85}
-                    onPress={() => openDetail({ ...ev, date: dayKey })}
-                  >
-                    <View style={styles.eventPill}>
+                  {/* show up to 2 events */}
+                  {dayEvents.slice(0, 2).map((ev) => (
+                    <View key={ev.id ?? `${dayKey}-${ev.startTime}-${ev.subject}`} style={styles.eventPill}>
                       <Text style={styles.eventText} numberOfLines={1}>
-                        {ev.startTime.slice(0, 5)}–{ev.endTime.slice(0, 5)} ·{" "}
-                        {ev.subject || ev.courseCode}
+                        {formatTime(ev.startTime)}–{formatTime(ev.endTime)} · {ev.subject || ev.courseCode}
                       </Text>
                     </View>
-                  </TouchableOpacity>
-                ))}
+                  ))}
 
-                {dayEvents.length > 2 && (
-                  <View style={styles.moreBadge}>
-                    <Text style={styles.moreBadgeText}>
-                      +{dayEvents.length - 2} more
-                    </Text>
-                  </View>
-                )}
+                  {dayEvents.length > 2 && (
+                    <View style={styles.moreBadge}>
+                      <Text style={styles.moreBadgeText}>
+                        +{dayEvents.length - 2} more
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              );
+            }}
+            ListEmptyComponent={
+              <View style={{ padding: 24, alignItems: "center" }}>
+                <Text style={{ color: "#999" }}>No schedules this month</Text>
               </View>
-            );
-          }}
-          ListEmptyComponent={
-            <View style={{ padding: 24, alignItems: "center" }}>
-              <Text style={{ color: "#999" }}>No schedules this month</Text>
-            </View>
-          }
-        />
+            }
+          />
+
+          {/* Daily schedule panel */}
+          <View style={styles.dailyPanel}>
+            <Text style={styles.dailyHeader}>{dayHeaderLabel(selectedISO)}</Text>
+
+            {dailySchedules.length === 0 ? (
+              <View style={styles.noSchedule}>
+                <Text style={styles.noScheduleText}>No classes</Text>
+              </View>
+            ) : (
+              <FlatList
+                data={dailySchedules}
+                keyExtractor={(item, idx) => item.id ?? `${selectedISO}-${idx}`}
+                ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => openDetail({ ...item, date: selectedISO })}
+                  >
+                    <View style={styles.card}>
+                      <View style={styles.row}>
+                        <Ionicons name="time-outline" size={16} color="#666" />
+                        <Text style={styles.timeText}>
+                          {formatTime(item.startTime)}–{formatTime(item.endTime)}
+                        </Text>
+                      </View>
+
+                      <Text style={styles.subject} numberOfLines={2}>
+                        {item.subject || item.courseCode}
+                      </Text>
+
+                      {!!item.room?.name && (
+                        <View style={[styles.row, { marginTop: 6 }]}>
+                          <Ionicons name="business-outline" size={16} color="#666" />
+                          <Text style={styles.roomText}>{item.room.name}</Text>
+                        </View>
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                )}
+              />
+            )}
+          </View>
+        </>
       )}
 
       {/* Detail modal */}
       <ScheduleDetailModal
         visible={detailOpen}
-        schedule={selected}
+        schedule={selectedSchedule}
         onClose={closeDetail}
       />
     </View>
@@ -275,6 +348,15 @@ const styles = StyleSheet.create({
   },
   cellDim: { backgroundColor: "#fafafa" },
   cellToday: { borderWidth: 1, borderColor: "#2196F3" },
+  cellSelected: { backgroundColor: "#eef5ff" },
+
+  cellHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  todayDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#2196F3",
+  },
 
   dateNum: {
     fontSize: 12,
@@ -283,13 +365,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   dateNumDim: { color: "#9ca3af" },
+  dateNumSelected: { color: "#1d4ed8" },
 
   eventPill: {
     backgroundColor: "#e8f1fe",
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 3,
-    marginBottom: 4,
+    marginTop: 4,
   },
   eventText: { fontSize: 11, color: "#1d4ed8" },
 
@@ -299,11 +382,56 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
-    marginTop: 2,
+    marginTop: 4,
   },
   moreBadgeText: { fontSize: 10, color: "#4338ca", fontWeight: "600" },
 
   loading: { paddingTop: 24 },
+
+  dailyPanel: {
+    backgroundColor: "#fff",
+    marginTop: 12,
+    marginHorizontal: 12,
+    marginBottom: 16,
+    borderRadius: 12,
+    padding: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  dailyHeader: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#1565C0",
+    marginBottom: 10,
+  },
+  card: {
+    backgroundColor: "#fff",
+    padding: 12,
+    borderRadius: 10,
+    borderLeftWidth: 3,
+    borderLeftColor: "#2196F3",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  timeText: { marginLeft: 6, color: "#666", fontSize: 12, fontWeight: "600" },
+  subject: { marginTop: 6, fontWeight: "700", fontSize: 14, color: "#333" },
+  roomText: { marginLeft: 6, color: "#666", fontSize: 12 },
+
+  noSchedule: {
+    backgroundColor: "#fff",
+    padding: 12,
+    borderRadius: 10,
+    borderLeftWidth: 3,
+    borderLeftColor: "#B0BEC5",
+  },
+  noScheduleText: { color: "#999", fontStyle: "italic", fontSize: 12 },
 });
 
 export default MonthlyScheduleView;
