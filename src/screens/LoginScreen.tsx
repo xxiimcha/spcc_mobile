@@ -15,25 +15,28 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../contexts/AuthContext";
 
 const LoginScreen = () => {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { signIn } = useAuth();
+  const { signIn } = useAuth(); // should accept (username, password)
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      Alert.alert("Error", "Please fill in all fields");
+    const u = username.trim();
+    const p = password;
+
+    if (!u || !p) {
+      Alert.alert("Error", "Please enter your username and password.");
       return;
     }
 
     try {
       setLoading(true);
-      await signIn(email, password);
+      await signIn(u, p); // <-- username-based auth
     } catch (error: any) {
       Alert.alert(
         "Login Failed",
-        error.message || "An error occurred during login"
+        error?.message || "An error occurred during login"
       );
     } finally {
       setLoading(false);
@@ -55,25 +58,30 @@ const LoginScreen = () => {
             </View>
 
             <View style={styles.form}>
+              {/* Username */}
               <View style={styles.inputContainer}>
                 <Ionicons
-                  name="mail"
+                  name="person"
                   size={20}
                   color="#666"
                   style={styles.inputIcon}
                 />
                 <TextInput
                   style={styles.input}
-                  placeholder="Email"
+                  placeholder="Username"
                   placeholderTextColor="#999"
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
+                  value={username}
+                  onChangeText={setUsername}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  returnKeyType="next"
+                  onSubmitEditing={() => {
+                    // optional: focus password field if you add a ref
+                  }}
                 />
               </View>
 
+              {/* Password */}
               <View style={styles.inputContainer}>
                 <Ionicons
                   name="lock-closed"
@@ -88,6 +96,10 @@ const LoginScreen = () => {
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="go"
+                  onSubmitEditing={handleLogin}
                 />
                 <TouchableOpacity
                   style={styles.eyeIcon}
@@ -102,10 +114,7 @@ const LoginScreen = () => {
               </View>
 
               <TouchableOpacity
-                style={[
-                  styles.loginButton,
-                  loading && styles.loginButtonDisabled,
-                ]}
+                style={[styles.loginButton, loading && styles.loginButtonDisabled]}
                 onPress={handleLogin}
                 disabled={loading}
               >
@@ -122,24 +131,11 @@ const LoginScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  scrollContainer: {
-    flexGrow: 1,
-  },
-  content: {
-    flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: 30,
-  },
-  header: {
-    alignItems: "center",
-    marginBottom: 50,
-  },
+  container: { flex: 1 },
+  keyboardAvoidingView: { flex: 1 },
+  scrollContainer: { flexGrow: 1 },
+  content: { flex: 1, justifyContent: "center", paddingHorizontal: 30 },
+  header: { alignItems: "center", marginBottom: 50 },
   title: {
     fontSize: 32,
     fontWeight: "bold",
@@ -154,9 +150,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     textAlign: "center",
   },
-  form: {
-    width: "100%",
-  },
+  form: { width: "100%" },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -166,25 +160,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     height: 55,
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 3.84,
     elevation: 5,
   },
-  inputIcon: {
-    marginRight: 10,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    color: "#333",
-  },
-  eyeIcon: {
-    padding: 5,
-  },
+  inputIcon: { marginRight: 10 },
+  input: { flex: 1, fontSize: 16, color: "#333" },
+  eyeIcon: { padding: 5 },
   loginButton: {
     backgroundColor: "#fff",
     borderRadius: 12,
@@ -193,22 +176,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 10,
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 3.84,
     elevation: 5,
   },
-  loginButtonDisabled: {
-    opacity: 0.7,
-  },
-  loginButtonText: {
-    color: "#2196F3",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
+  loginButtonDisabled: { opacity: 0.7 },
+  loginButtonText: { color: "#2196F3", fontSize: 18, fontWeight: "bold" },
 });
 
 export default LoginScreen;

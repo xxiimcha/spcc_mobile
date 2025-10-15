@@ -4,6 +4,7 @@ export interface Professor {
   name: string;
   department?: string;
   employeeId: string;
+  username?: string;s
 }
 
 export interface Room {
